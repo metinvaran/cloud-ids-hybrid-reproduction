@@ -18,16 +18,16 @@ Quick pipeline check (writes plots and a model under `outputs/`):
 python run_experiment.py --demo
 ```
 
-Run on a benchmark CSV after downloading it from its original source:
+Run on a benchmark CSV after downloading it from its original source. To use the official UNSW-NB15 train/test files separately:
 
 ```bash
-python run_experiment.py --csv data/UNSW_NB15_training-set.csv --target label --output outputs/unsw
+python run_experiment.py --csv data/UNSW_NB15_training-set.csv --test-csv data/UNSW_NB15_testing-set.csv --target label --output outputs/unsw
 ```
 
 For a multiclass run with attack names, use the attack-category field instead, if present:
 
 ```bash
-python run_experiment.py --csv data/UNSW_NB15_training-set.csv --target attack_cat --output outputs/unsw-multiclass
+python run_experiment.py --csv data/UNSW_NB15_training-set.csv --test-csv data/UNSW_NB15_testing-set.csv --target attack_cat --output outputs/unsw-multiclass
 ```
 
 For a fast development run, add `--max-rows 12000`. For a more extensive PSO search, increase `--particles` and `--iterations`. The PSO wrapper is intentionally kept configurable because runtime grows with both settings and dataset size.
