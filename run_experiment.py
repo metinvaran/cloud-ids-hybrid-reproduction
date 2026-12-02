@@ -10,6 +10,7 @@ from cloudids.experiment import run_experiment
 def main():
     parser = argparse.ArgumentParser(description="Reproduction-style hybrid cloud IDS experiment")
     parser.add_argument("--csv", help="Path to a CSV dataset. Use --demo for a small synthetic pipeline check.")
+    parser.add_argument("--test-csv", help="Optional separate labeled test CSV. If omitted, a stratified hold-out split is made.")
     parser.add_argument("--target", default="label", help="Target/label column (default: label)")
     parser.add_argument("--output", default="outputs", help="Output folder (default: outputs)")
     parser.add_argument("--max-rows", type=int, default=None, help="Optional row cap for quick runs")
@@ -29,7 +30,7 @@ def main():
         parser.error("Provide --csv PATH or use --demo")
     result = run_experiment(csv_path, args.target, args.output, max_rows=args.max_rows,
                             seed=args.seed, candidate_count=args.candidate_count,
-                            particles=args.particles, iterations=args.iterations)
+                            particles=args.particles, iterations=args.iterations, test_csv=args.test_csv)
     print(f"Saved experiment outputs to: {Path(args.output).resolve()}")
     print(f"Rows: {result['rows_used']}; features selected: {result['selected_features']}")
     print(f"Hybrid macro-F1: {result['hybrid_ig_chi2_pso_smote_rf']['f1_macro']:.4f}")
