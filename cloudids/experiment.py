@@ -174,15 +174,28 @@ def _metrics(y_true, y_pred):
 
 
 def run_experiment(csv_path: str, target: str, output_dir: str = "outputs", max_rows: int | None = None,
-                   seed: int = 42, candidate_count: int = 30, particles: int = 8, iterations: int = 8):
+                   seed: int = 42, candidate_count: int = 30, particles: int = 8, iterations: int = 8,
+                   test_csv: str | None = None):
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    X_raw, y_raw, dropped = load_frame(csv_path, target, max_rows=max_rows, seed=seed)
+    X_train_raw, y_train_raw, dropped = load_frame(csv_path, target, max_rows=max_rows, seed=seed)
     label_encoder = LabelEncoder()
-    y = label_encoder.fit_transform(y_raw)
-    X_train_raw, X_test_raw, y_train, y_test = train_test_split(
-        X_raw, y, test_size=0.25, random_state=seed, stratify=y
-    )
+    if test_csv:
+        X_test_raw, y_test_raw, dropped_test = load_frame(test_csv, target, max_rows=max_rows, seed=seed)
+        dropped = sorted(set(dropped + dropped_test))
+        # Use the training schema. Missing test columns are imputed; extra test
+        # columns are ignored, preventing accidental train/test schema drift.
+        X_test_raw = X_test_raw.reindex(columns=X_train_raw.columns)
+        label_encoder.fit(pd.concat([y_train_raw, y_test_raw], ignore_index=True))
+        y_train = label_encoder.transform(y_train_raw)
+        y_test = label_encoder.transform(y_test_raw)
+        rows_used = len(X_train_raw) + len(X_test_raw)
+    else:
+        y_all = label_encoder.fit_transform(y_train_raw)
+        X_train_raw, X_test_raw, y_train, y_test = train_test_split(
+            X_train_raw, y_all, test_size=0.25, random_state=seed, stratify=y_all
+        )
+        rows_used = len(y_train_raw)
     preprocessor = _build_preprocessor(X_train_raw)
     X_train = preprocessor.fit_transform(X_train_raw)
     X_test = preprocessor.transform(X_test_raw)
@@ -218,8 +231,10 @@ def run_experiment(csv_path: str, target: str, output_dir: str = "outputs", max_
     metrics = {
         "source_note": "Reproduction-style implementation of the paper's reported IG + Chi-square + PSO + SMOTE + Random Forest workflow. Results depend on the supplied dataset and split; they are not claimed to match the paper's exact numbers.",
         "dataset": str(csv_path),
-        "rows_used": len(X_raw),
-        "raw_features": X_raw.shape[1],
+        "rows_used": rows_used,
+        "training_rows": len(X_train_raw),
+        "test_rows": len(X_test_raw),
+        "raw_features": X_train_raw.shape[1],
         "encoded_features": int(X_train.shape[1]),
         "candidate_features": len(candidate_idx),
         "selected_features": len(selected_idx),
