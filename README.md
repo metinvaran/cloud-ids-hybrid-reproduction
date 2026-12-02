@@ -1,5 +1,17 @@
 # Hybrid Cloud IDS Reproduction
 
+## GitHub Codespaces: one-file workflow
+
+Open this repository in GitHub Codespaces and open `main.py`. The dev container installs the Python dependencies when it is created. Run `main.py` with **Run Python File** (or press F5 and choose “Cloud IDS demo”) to generate the synthetic demo figures. The full experiment entry point, plots, PSO loop and CSV handling are together in this one file for iterative editing.
+
+The default run uses generated synthetic data so it can run before benchmark files are added. These figures are a pipeline demonstration, not results from the paper. After downloading UNSW-NB15, run the real benchmark from the Codespaces terminal:
+
+```bash
+python main.py --csv data/UNSW_NB15_training-set.csv --test-csv data/UNSW_NB15_testing-set.csv --target attack_cat --output outputs/unsw
+```
+
+For binary classification, use `--target label`. Kyoto or another CSV can be passed the same way with its own label-column name. Benchmark files remain local to the Codespace and are not committed to the public repository.
+
 Python implementation of the core workflow reported by Bakro et al. (2023): hybrid feature selection using Information Gain, Chi-square and Particle Swarm Optimization (PSO), SMOTE for training-set imbalance, and a Random Forest intrusion classifier.
 
 > **Reproduction note:** The article reports experiments on UNSW-NB15 and Kyoto 2006+, but does not provide an official executable artifact in the article record. This repository implements the stated method as a transparent, reproducible reference. It does not claim exact reproduction of the paper's reported scores; data preparation, split, seeds and hyperparameters affect results. The quick demo uses synthetic data and is only a pipeline check.
